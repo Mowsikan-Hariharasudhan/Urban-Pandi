@@ -83,3 +83,17 @@ exports.updateOfferStatus = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
+
+// Get seeker notifications for offers with status accepted or declined
+exports.getSeekerNotifications = async (req, res) => {
+  try {
+  // Include new 'sent' offers as notifications for seekers
+  const notifications = await Offer.find({ seeker: req.user._id, status: { $in: ['sent', 'accepted', 'declined'] } })
+      .sort({ updatedAt: -1 })
+      .populate('provider', 'firstName lastName')
+      .populate('request', 'title');
+    res.status(200).json(notifications);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

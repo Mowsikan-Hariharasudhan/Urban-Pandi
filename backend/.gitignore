@@ -1,4 +1,7 @@
-# Logs
+git remote -v
+git remote get-url origin
+git remote -v
+git remote get-url origin# Logs
 logs
 *.log
 npm-debug.log*

@@ -11,5 +11,7 @@ router.get('/request/:requestId', verifyToken, controller.getOffersForRequest);
 router.get('/my', verifyToken, isCustomer, controller.getMyOffers);
 // Update offer status
 router.put('/:offerId/status', verifyToken, controller.updateOfferStatus);
+// Seeker notification center
+router.get('/notifications', verifyToken, isCustomer, controller.getSeekerNotifications);
 
 module.exports = router;

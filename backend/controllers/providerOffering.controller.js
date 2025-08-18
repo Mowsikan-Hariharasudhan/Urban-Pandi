@@ -33,8 +33,15 @@ exports.getOfferingById = async (req, res) => {
 // Create offering
 exports.createOffering = async (req, res) => {
   try {
+    // Normalize incoming data
+    const body = { ...req.body };
+    if (body.pricingType === 'quote') {
+      body.basePrice = undefined;
+    } else if (body.basePrice === '') {
+      body.basePrice = undefined;
+    }
     const data = {
-      ...req.body,
+      ...body,
       provider: req.user._id,
       image: req.file ? `/uploads/${req.file.filename}` : undefined
     };
@@ -67,9 +74,24 @@ exports.updateOffering = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized to update this offering' });
     }
 
+    // Sanitize and normalize payload
+    const body = { ...req.body };
+    // Never allow changing provider or id-meta via update
+    delete body.provider;
+    delete body._id;
+    delete body.__v;
+    delete body.createdAt;
+    delete body.updatedAt;
+    // Normalize basePrice with respect to pricingType
+    if (body.pricingType === 'quote') {
+      body.basePrice = undefined;
+    } else if (body.basePrice === '') {
+      body.basePrice = undefined;
+    }
+
     const updateData = {
-      ...req.body,
-      image: req.file ? `/uploads/${req.file.filename}` : req.body.image || existing.image
+      ...body,
+      image: req.file ? `/uploads/${req.file.filename}` : body.image || existing.image
     };
 
     const updated = await ProviderOffering.findByIdAndUpdate(id, updateData, { new: true });
